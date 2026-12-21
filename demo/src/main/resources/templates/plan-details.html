@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Детали плана</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="logo">⚡ SkillTracker</a>
+        <nav class="nav-links">
+            <a href="/">Главная</a>
+            <a href="/plans">Учебные планы</a>
+            <a href="/upload">Загрузить</a>
+            <a href="/vacancy">Анализ вакансий</a>
+            <a href="/api/vacancies/history">История</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div style="margin-bottom: 20px;">
+            <a href="/plans" style="color: var(--text-muted); text-decoration: none; font-size: 14px;">← Назад к планам</a>
+        </div>
+
+        <div class="card" style="margin-bottom: 30px;">
+            <h1 style="font-size: 24px; margin-bottom: 10px;" th:text="${plan.filename}">Название плана</h1>
+            <div style="color: var(--text-muted); font-size: 14px;">
+                <span th:if="${plan.programCode != null}" th:text="'Код: ' + ${plan.programCode}"></span>
+                <span th:if="${plan.createdAt != null}" th:text="' | Загружен: ' + ${#temporals.format(plan.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+            </div>
+            
+            <div style="display: flex; gap: 20px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                <div><b style="font-size: 20px;" th:text="${totalDisciplines}">0</b> <span style="color: var(--text-muted);">дисциплин</span></div>
+                <div><b style="font-size: 20px;" th:text="${totalSkills}">0</b> <span style="color: var(--text-muted);">навыков</span></div>
+            </div>
+        </div>
+
+        <h2 style="font-size: 20px; margin-bottom: 20px;">📚 Дисциплины и навыки</h2>
+
+        <div class="grid">
+            <div th:each="entry : ${skillsByDiscipline}" class="card">
+                <h3 style="font-size: 18px; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;" th:text="${entry.key}">Название дисциплины</h3>
+                <div>
+                    <span th:each="skill : ${entry.value}" class="skill-tag matched" style="font-size: 14px;" th:text="${skill.skillName}">Навык</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

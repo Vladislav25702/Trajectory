@@ -1,0 +1,351 @@
+/* ===== Базовые переменные ===== */
+:root {
+    --primary-color: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success-color: #16a34a;
+    --danger-color: #dc2626;
+    --warning-color: #d97706;
+    --bg-color: #f5f7fb;
+    --text-color: #1f2937;
+    --text-muted: #6b7280;
+    --border-color: #e5e7eb;
+    --card-bg: #ffffff;
+    --radius: 10px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 15px;
+    color: var(--text-color);
+    background: var(--bg-color);
+    line-height: 1.5;
+}
+
+/* ===== Шапка ===== */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    background: #111827;
+    color: #fff;
+}
+.header .logo {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+}
+.header .nav-links {
+    display: flex;
+    gap: 20px;
+}
+.header .nav-links a {
+    color: #d1d5db;
+    text-decoration: none;
+    font-size: 14px;
+}
+.header .nav-links a:hover {
+    color: #fff;
+}
+
+/* ===== Контейнер ===== */
+.container {
+    max-width: 1100px;
+    margin: 32px auto;
+    padding: 0 24px;
+}
+
+h1 {
+    font-size: 28px;
+    margin: 0 0 6px;
+}
+.subtitle {
+    color: var(--text-muted);
+    margin: 0 0 28px;
+}
+
+/* ===== Карточки ===== */
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+/* ===== Сетки ===== */
+.grid {
+    display: grid;
+    gap: 20px;
+}
+.grid-auto {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.grid-2 {
+    grid-template-columns: 1fr 1fr;
+}
+
+/* ===== Формы ===== */
+.form-group {
+    margin-bottom: 16px;
+}
+.form-group label {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: var(--text-muted);
+}
+.form-control {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-color);
+    outline: none;
+}
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+textarea.form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+/* ===== Кнопки ===== */
+.btn {
+    display: inline-block;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+.btn-primary {
+    background: var(--primary-color);
+    color: #fff;
+}
+.btn-primary:hover {
+    background: var(--primary-dark);
+}
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+.btn-outline {
+    background: #fff;
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+.btn-outline:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* ===== Баннер соответствия ===== */
+.match-banner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px;
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    background: #eef2ff;
+    color: #1e3a8a;
+    text-align: center;
+}
+.match-banner.good {
+    background: #dcfce7;
+    color: #166534;
+}
+.match-banner.medium {
+    background: #fef3c7;
+    color: #92400e;
+}
+.match-banner.bad {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.match-percent {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1;
+}
+.match-banner #matchText {
+    margin-top: 6px;
+    font-size: 14px;
+}
+
+/* ===== Теги навыков ===== */
+.skill-tag {
+    display: inline-block;
+    padding: 5px 10px;
+    margin: 0 6px 6px 0;
+    font-size: 13px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: #f9fafb;
+}
+.skill-tag.matched {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #166534;
+}
+.skill-tag.missing {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #991b1b;
+}
+
+/* ===== Адаптив ===== */
+@media (max-width: 700px) {
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .header .nav-links {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+}
+
+/* Шапка: логотип слева, кнопки по центру, профиль справа */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    background: #111827;
+    color: #fff;
+    position: relative;
+}
+
+.header .nav-links {
+    display: flex;
+    gap: 12px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.header .nav-links a {
+    color: #d1d5db;
+    text-decoration: none;
+    font-size: 14px;
+    border: 1px solid #374151;
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: transparent;
+}
+.header .nav-links a:hover {
+    color: #fff;
+    border-color: #6b7280;
+}
+.header .nav-links a.active {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #fff;
+}
+
+.header .profile {
+    margin-left: auto;
+    color: #d1d5db;
+    text-decoration: none;
+    font-size: 14px;
+    border: 1px solid #374151;
+    padding: 6px 14px;
+    border-radius: 8px;
+}
+.header .profile:hover {
+    color: #fff;
+    border-color: #6b7280;
+}
+
+/* Логотип-кнопка */
+.header .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+    border: 1px solid #374151;
+    padding: 6px 12px;
+    border-radius: 8px;
+}
+.header .logo:hover {
+    border-color: #6b7280;
+}
+
+/* Меню профиля */
+.profile-menu {
+    position: relative;
+    margin-left: auto;
+}
+.profile-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #d1d5db;
+    background: transparent;
+    border: 1px solid #374151;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+.profile-btn:hover {
+    color: #fff;
+    border-color: #6b7280;
+}
+.profile-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 180px;
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    padding: 6px;
+    z-index: 100;
+}
+.profile-dropdown.open { display: block; }
+.profile-dropdown a,
+.profile-dropdown form button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: #d1d5db;
+    text-decoration: none;
+    font-size: 14px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+.profile-dropdown a:hover,
+.profile-dropdown form button:hover {
+    background: #374151;
+    color: #fff;
+}
+.profile-dropdown .logout { color: #fca5a5; }

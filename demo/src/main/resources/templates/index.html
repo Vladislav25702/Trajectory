@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная - SkillTracker</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+   <header class="header">
+    <a href="/" class="logo">SkillTracker</a>
+
+   <nav class="nav-links">
+    <a href="/vacancy">Analyze</a>
+    <a href="/api/vacancies/history">History</a>
+    <a href="/plans">Courses</a>
+    <a sec:authorize="hasRole('METHODIST')" href="/upload">Upload</a>
+</nav>
+
+    <div class="profile-menu">
+        <button class="profile-btn" onclick="toggleProfileMenu(event)">
+            Profile ▾
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+            <a href="/profile">Профиль</a>
+            <form th:action="@{/logout}" method="post" style="margin:0;">
+                <button type="submit" class="logout">Выйти</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+    <div class="container">
+
+        <!-- Блок студента: как на скетче — сверху -->
+        <div class="card">
+            <h2 style="font-size: 18px; margin: 0 0 8px;">Студент</h2>
+            <p style="margin: 0; font-size: 15px;">
+                <strong th:text="${studentName != null ? studentName : 'Профиль не заполнен'}">Иванов Иван, ИУ7-11</strong>
+            </p>
+        </div>
+
+        <!-- Цель / вакансия -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+                <div>
+                    <h2 style="font-size: 18px; margin: 0 0 8px;">Цель (вакансия)</h2>
+                    <p th:if="${lastVacancy == null}" style="margin: 0; color: var(--text-muted);">
+                        Ссылка или текст вакансии не указаны.
+                    </p>
+                    <div th:if="${lastVacancy != null}">
+                        <p style="margin: 0 0 4px; font-weight: 500;"
+                           th:text="${lastVacancy.title}">Вакансия (ссылка)</p>
+                        <p style="margin: 0; color: var(--text-muted); font-size: 13px;"
+                           th:text="${lastVacancy.rawText}">текст вакансии...</p>
+                    </div>
+                </div>
+                <a th:if="${lastVacancy != null}"
+                   th:href="@{/api/vacancies/history/{id}(id=${lastVacancy.id})}"
+                   class="btn btn-outline">Открыть</a>
+                <a th:if="${lastVacancy == null}"
+                   href="/vacancy" class="btn btn-outline">Открыть</a>
+            </div>
+        </div>
+
+        <!-- Траектория -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+                <div>
+                    <h2 style="font-size: 18px; margin: 0 0 8px;">Траектория</h2>
+                    <p th:if="${trajectory == null}" style="margin: 0; color: var(--text-muted);">
+                        Траектория ещё не сформирована.
+                    </p>
+                    <ol th:if="${trajectory != null}" style="margin: 0; padding-left: 20px;">
+                        <li th:each="step : ${trajectory.steps}"
+                            th:text="${step.courseTitle}">course 1</li>
+                    </ol>
+                </div>
+                <a th:if="${trajectory != null}"
+                   th:href="@{/trajectories/{id}(id=${trajectory.id})}"
+                   class="btn btn-outline">Открыть</a>
+                <a th:if="${trajectory == null}"
+                   href="/vacancy" class="btn btn-outline">Открыть</a>
+            </div>
+        </div>
+
+        <!-- Нижняя часть: две колонки как на скетче -->
+        <div class="grid grid-2">
+
+            <!-- Навыки -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <h2 style="font-size: 18px; margin: 0 0 8px;">Информация о навыках</h2>
+                        <p style="margin: 0 0 4px;">
+                            Всего: <strong th:text="${statistics.totalSkills}">0</strong>
+                        </p>
+                        <p style="margin: 0; color: var(--text-muted); font-size: 13px;">
+                            Дисциплин: <span th:text="${statistics.totalDisciplines}">0</span>
+                        </p>
+                    </div>
+                    <a href="/plans" class="btn btn-outline">Check all</a>
+                </div>
+            </div>
+
+            <!-- Курсы -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <h2 style="font-size: 18px; margin: 0 0 8px;">Мои курсы</h2>
+                        <p th:if="${myCourses == null or myCourses.isEmpty()}"
+                           style="margin: 0; color: var(--text-muted);">
+                            Курсы ещё не подобраны.
+                        </p>
+                        <div th:each="c : ${myCourses}" style="margin-bottom: 4px;">
+                            <a th:href="${c.url}" target="_blank"
+                               th:text="${c.title}"
+                               style="color: var(--primary-color);">course 1</a>
+                        </div>
+                    </div>
+                    <a href="/vacancy" class="btn btn-outline">Check all</a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Поиск (оставил как было) -->
+        <div class="card">
+            <h2 style="font-size: 18px; margin: 0 0 10px;">Поиск по навыкам</h2>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="searchInput" class="form-control"
+                       placeholder="Введите название навыка или дисциплины...">
+                <button onclick="searchSkills()" class="btn btn-primary">Найти</button>
+            </div>
+            <div id="results" style="margin-top: 12px;"></div>
+        </div>
+
+    </div>
+
+    <script>
+        function searchSkills() {
+            const query = document.getElementById('searchInput').value.trim();
+            const container = document.getElementById('results');
+            if (!query) { container.innerHTML = ''; return; }
+
+            fetch(`/search?q=${encodeURIComponent(query)}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.length === 0) {
+                        container.innerHTML = '<p style="color:#767676;">Ничего не найдено</p>';
+                        return;
+                    }
+                    container.innerHTML = data.map(s => `
+                        <div style="padding: 8px 0; border-bottom: 1px solid #e0e0e0;">
+                            <strong>${s.skillName}</strong>
+                            <span style="color:#767676; font-size:13px; margin-left:10px;">
+                                ${s.sourceDiscipline || 'Без дисциплины'}
+                            </span>
+                        </div>
+                    `).join('');
+                });
+        }
+        document.getElementById('searchInput').addEventListener('keypress', e => {
+            if (e.key === 'Enter') searchSkills();
+        });
+
+function toggleProfileMenu(e) {
+    e.stopPropagation();
+    document.getElementById('profileDropdown').classList.toggle('open');
+}
+document.addEventListener('click', function (e) {
+    const menu = document.getElementById('profileDropdown');
+    if (menu && !e.target.closest('.profile-menu')) {
+        menu.classList.remove('open');
+    }
+});
+
+    </script>
+</body>
+</html>

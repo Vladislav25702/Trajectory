@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Детали вакансии</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="logo">⚡ SkillTracker</a>
+        <nav class="nav-links">
+            <a href="/">Главная</a>
+            <a href="/plans">Учебные планы</a>
+            <a href="/upload">Загрузить</a>
+            <a href="/vacancy">Анализ вакансий</a>
+            <a href="/api/vacancies/history">История</a>
+        </nav>
+    </header>
+
+    <div class="container" style="max-width: 900px;">
+        <div style="margin-bottom: 20px;">
+            <a href="/api/vacancies/history" style="color: var(--text-muted); text-decoration: none; font-size: 14px;">← Назад к истории</a>
+        </div>
+
+        <div class="card" style="margin-bottom: 20px;">
+            <h1 style="font-size: 24px; margin-bottom: 10px;" th:text="${vacancy.title}">Название</h1>
+            <div style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">
+                <span th:if="${vacancy.createdAt != null}" th:text="'Дата: ' + ${#temporals.format(vacancy.createdAt, 'dd.MM.yyyy HH:mm')}">Дата</span>
+                <span th:if="${vacancy.url != null}">
+                    | <a th:href="${vacancy.url}" target="_blank" style="color: var(--primary-color); text-decoration: none;">Оригинал вакансии</a>
+                </span>
+            </div>
+
+            <details style="background: var(--bg-color); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
+                <summary style="font-weight: 500; cursor: pointer;">Показать исходный текст вакансии</summary>
+                <div style="margin-top: 15px; font-size: 14px; color: var(--text-main); white-space: pre-wrap; max-height: 300px; overflow-y: auto;" th:text="${vacancy.rawText}">Текст...</div>
+            </details>
+        </div>
+
+        <div class="card">
+            <h2 style="font-size: 20px; margin-bottom: 15px;">🎯 Извлеченные навыки</h2>
+            <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 15px;">Всего найдено: <b th:text="${#lists.size(skills)}">0</b></p>
+            
+            <div th:if="${#lists.isEmpty(skills)}" style="color: var(--text-muted);">Навыки не найдены.</div>
+            
+            <div>
+                <span th:each="skill : ${skills}" class="skill-tag missing" style="font-size: 14px; padding: 6px 14px;" th:text="${skill.skillName}">Навык</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

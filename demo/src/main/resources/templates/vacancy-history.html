@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>История вакансий</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="logo">⚡ SkillTracker</a>
+        <nav class="nav-links">
+            <a href="/">Главная</a>
+            <a href="/plans">Учебные планы</a>
+            <a href="/upload">Загрузить</a>
+            <a href="/vacancy">Анализ вакансий</a>
+            <a href="/api/vacancies/history">История</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1>История анализов</h1>
+        <p class="subtitle">Все вакансии, которые вы когда-либо проверяли.</p>
+
+        <div class="grid grid-auto">
+            <div th:if="${#lists.isEmpty(vacancies)}" class="card" style="grid-column: 1 / -1; text-align: center; padding: 50px;">
+                <div style="font-size: 40px; margin-bottom: 15px;">📭</div>
+                <h2 style="font-size: 20px; margin-bottom: 10px;">Вы еще не анализировали вакансии</h2>
+                <a href="/vacancy" class="btn btn-primary" style="margin-top: 15px;">Проверить первую вакансию</a>
+            </div>
+
+            <div th:each="vacancy : ${vacancies}" class="card" style="display: flex; flex-direction: column;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                    <h3 style="font-size: 16px; word-break: break-word;" th:text="${vacancy.title}">Название</h3>
+                </div>
+                
+                <div th:if="${vacancy.url != null}" style="margin-bottom: 15px; font-size: 13px;">
+                    <a th:href="${vacancy.url}" target="_blank" style="color: var(--primary-color); text-decoration: none;" th:text="${vacancy.url}">Ссылка</a>
+                </div>
+
+                <div style="color: var(--text-muted); font-size: 13px; margin-bottom: 15px;" 
+                     th:text="'Проанализировано: ' + ${#temporals.format(vacancy.createdAt, 'dd.MM.yyyy HH:mm')}">Дата</div>
+                
+                <div style="margin-top: auto;">
+                    <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">
+                        Найдено навыков: <b th:text="${#lists.size(vacancy.skills)}">0</b>
+                    </div>
+                    <a th:href="'/api/vacancies/history/' + ${vacancy.id}" class="btn btn-outline" style="width: 100%;">Посмотреть детали</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

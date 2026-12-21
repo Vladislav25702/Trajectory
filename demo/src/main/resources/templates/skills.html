@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Все навыки</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .header h1 { font-size: 1.8em; }
+        .btn {
+            padding: 10px 25px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .btn:hover { background: rgba(255,255,255,0.3); }
+        .stats-bar {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .stats-bar .item {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .category-stats {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .category-tag {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            background: #667eea;
+            color: white;
+        }
+        .discipline-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .discipline-card h2 {
+            color: #333;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+        }
+        .discipline-card h2 span { font-size: 0.7em; color: #888; }
+        .skill-item {
+            padding: 8px 15px;
+            margin: 3px 0;
+            background: #f8f9ff;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .skill-item:hover { background: #e8eaff; }
+        .skill-item .category {
+            font-size: 0.8em;
+            color: #888;
+            padding: 2px 10px;
+            background: #eef;
+            border-radius: 12px;
+        }
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+        }
+        .search-box input:focus { border-color: #667eea; }
+        .search-box .btn {
+            background: #667eea;
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Все навыки</h1>
+            <div>
+                <span style="margin-right:15px;">Всего: <strong th:text="${totalSkills}">0</strong></span>
+                <a href="/" class="btn">🏠 На главную</a>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="item">📚 Дисциплин: <strong th:text="${#lists.size(skillsByDiscipline)}">0</strong></div>
+            <div class="item">📌 Навыков: <strong th:text="${totalSkills}">0</strong></div>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Поиск навыков...">
+            <button onclick="searchAndScroll()" class="btn">Найти</button>
+        </div>
+
+        <div class="category-stats" th:if="${categoryStats}">
+            <span style="font-weight:bold;margin-right:10px;">Категории:</span>
+            <span class="category-tag" th:each="entry : ${categoryStats}" 
+                  th:text="${entry.key + ': ' + entry.value}">
+            </span>
+        </div>
+
+        <div id="results"></div>
+
+        <div th:each="entry : ${skillsByDiscipline}" class="discipline-card">
+            <h2>
+                <span>📚 <span th:text="${entry.key}">Дисциплина</span></span>
+                <span th:text="${#lists.size(entry.value)} + ' навыков'">0</span>
+            </h2>
+            <div th:each="skill : ${entry.value}">
+                <div class="skill-item">
+                    <span>• <span th:text="${skill.skillName}">Навык</span></span>
+                    <span class="category" th:if="${skill.skillCategory}" 
+                          th:text="${skill.skillCategory}">category</span>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(skillsByDiscipline)}" 
+             style="text-align:center; padding:50px; background:white; border-radius:15px;">
+            <p>Навыки не найдены. Импортируйте файл skills_clean.txt</p>
+        </div>
+    </div>
+
+    <script>
+        function searchAndScroll() {
+            const query = document.getElementById('searchInput').value.trim();
+            const container = document.getElementById('results');
+            
+            if (!query) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            fetch(`/search?q=${encodeURIComponent(query)}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.length === 0) {
+                        container.innerHTML = '<p style="color:#666;">Ничего не найдено</p>';
+                        return;
+                    }
+                    container.innerHTML = data.map(s => `
+                        <div class="skill-item" style="margin:5px 0;padding:10px 15px;background:#e8eaff;border-radius:8px;">
+                            <span>• <strong>${s.skillName}</strong></span>
+                            <span style="color:#667eea;font-size:0.85em;">📚 ${s.sourceDiscipline || 'Без дисциплины'}</span>
+                            ${s.skillCategory ? `<span class="category">${s.skillCategory}</span>` : ''}
+                        </div>
+                    `).join('');
+                    
+                    // Прокрутка к результатам
+                    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+        }
+
+        document.getElementById('searchInput').addEventListener('keypress', e => {
+            if (e.key === 'Enter') searchAndScroll();
+        });
+    </script>
+</body>
+</html>

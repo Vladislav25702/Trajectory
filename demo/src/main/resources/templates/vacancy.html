@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Анализ вакансии</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="header">
+    <a href="/" class="logo">SkillTracker</a>
+
+    <nav class="nav-links">
+    <a href="/vacancy">Analyze</a>
+    <a href="/api/vacancies/history">History</a>
+    <a href="/plans">Courses</a>
+    <a sec:authorize="hasRole('METHODIST')" href="/upload">Upload</a>
+</nav>
+
+    <div class="profile-menu">
+        <button class="profile-btn" onclick="toggleProfileMenu(event)">
+            Profile ▾
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+            <a href="/profile">Профиль</a>
+            <form th:action="@{/logout}" method="post" style="margin:0;">
+                <button type="submit" class="logout">Выйти</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+    <div class="container" style="max-width: 900px;">
+
+        <div class="card">
+            <!-- Поле ввода + кнопка Analyze, как на скетче -->
+            <div style="display: flex; gap: 10px; align-items: stretch;">
+                <textarea id="vacancyInput" class="form-control"
+                          style="flex: 1; min-height: 70px;"
+                          placeholder="Введите ссылку на вакансию или её текст"></textarea>
+                <button class="btn btn-primary" id="analyzeBtn"
+                        onclick="analyze()" style="align-self: flex-end;">Analyze</button>
+            </div>
+
+            <div id="loading" style="display:none; text-align:center; margin-top:16px; color: var(--primary-color);">
+                Анализируем данные... Пожалуйста, подождите.
+            </div>
+
+            <div id="results" style="display:none;">
+
+                <!-- Соответствие -->
+                <div id="matchBanner" class="match-banner" style="margin-top: 16px;">
+                    <div class="match-percent" id="matchPercent">0%</div>
+                    <div id="matchText">Соответствие вакансии</div>
+                </div>
+
+                <!-- Две колонки: Есть / Не хватает, как на скетче -->
+                <div class="grid grid-2">
+                    <div>
+                        <h3 style="font-size: 18px; margin: 0 0 10px; font-weight: 500;">Есть</h3>
+                        <div id="matchedSkills"></div>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 18px; margin: 0 0 10px; font-weight: 500;">Не хватает</h3>
+                        <div id="missingSkills"></div>
+                    </div>
+                </div>
+
+                <!-- Кнопка формирования траектории -->
+                <div style="text-align: center; margin-top: 16px;">
+                    <button class="btn btn-primary" id="buildBtn"
+                            onclick="buildTrajectory()">Сформировать траекторию</button>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentVacancyId = null;
+
+        async function analyze() {
+            const input = document.getElementById('vacancyInput').value.trim();
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            const btn = document.getElementById('analyzeBtn');
+
+            if (!input) { alert('Введите текст или ссылку'); return; }
+
+            loading.style.display = 'block';
+            results.style.display = 'none';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/vacancies/analyze-custom', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ input: input })
+                });
+
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Ошибка');
+
+                currentVacancyId = data.savedVacancyId;
+
+                const percent = data.matchPercent || 0;
+                const banner = document.getElementById('matchBanner');
+                banner.className = 'match-banner ' +
+                    (percent >= 70 ? 'good' : percent >= 40 ? 'medium' : 'bad');
+                document.getElementById('matchPercent').textContent = percent + '%';
+                document.getElementById('matchText').textContent =
+                    percent >= 70 ? 'Отличное соответствие' :
+                    percent >= 40 ? 'Среднее соответствие' :
+                    'Требуется дополнительное обучение';
+
+                document.getElementById('matchedSkills').innerHTML =
+                    data.matchedSkills.length > 0
+                        ? data.matchedSkills.map(s => `<span class="skill-tag matched">${s}</span>`).join('')
+                        : '<span style="color:#767676; font-size:14px;">Совпадений нет</span>';
+
+                document.getElementById('missingSkills').innerHTML =
+                    data.missingSkills.length > 0
+                        ? data.missingSkills.map(s => `<span class="skill-tag missing">${s}</span>`).join('')
+                        : '<span style="color:var(--success-color); font-size:14px;">Все навыки у вас есть</span>';
+
+                results.style.display = 'block';
+            } catch (err) {
+                alert('Ошибка: ' + err.message);
+            } finally {
+                loading.style.display = 'none';
+                btn.disabled = false;
+            }
+        }
+
+        async function buildTrajectory() {
+            if (!currentVacancyId) {
+                alert('Сначала выполните анализ вакансии');
+                return;
+            }
+            try {
+                const response = await fetch('/api/trajectories/build', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ vacancyId: currentVacancyId })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Ошибка');
+                window.location.href = '/trajectories/' + data.trajectoryId;
+            } catch (err) {
+                alert('Ошибка: ' + err.message);
+            }
+        }
+
+        
+function toggleProfileMenu(e) {
+    e.stopPropagation();
+    document.getElementById('profileDropdown').classList.toggle('open');
+}
+document.addEventListener('click', function (e) {
+    const menu = document.getElementById('profileDropdown');
+    if (menu && !e.target.closest('.profile-menu')) {
+        menu.classList.remove('open');
+    }
+});
+
+    </script>
+</body>
+</html>

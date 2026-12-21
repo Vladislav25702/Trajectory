@@ -1,0 +1,87 @@
+{
+  "hibernate": {
+    "synonyms": ["hibernate", "хибернейт", "orm"],
+    "related": ["jpa", "jdbc", "orm", "java"]
+  },
+  "jpa": {
+    "synonyms": ["jpa", "java persistence api"],
+    "related": ["hibernate", "jdbc", "orm", "java"]
+  },
+  "jdbc": {
+    "synonyms": ["jdbc"],
+    "related": ["jpa", "hibernate", "java", "sql"]
+  },
+  "spring": {
+    "synonyms": ["spring", "spring framework"],
+    "related": ["java", "springboot"]
+  },
+  "springboot": {
+    "synonyms": ["spring boot", "springboot", "спринг бут"],
+    "related": ["spring", "java"]
+  },
+  "springsecurity": {
+    "synonyms": ["spring security", "springsecurity"],
+    "related": ["spring", "java", "security"]
+  },
+  "springdata": {
+    "synonyms": ["spring data", "springdata"],
+    "related": ["spring", "jpa", "hibernate", "java"]
+  },
+  "springweb": {
+    "synonyms": ["spring web", "springweb", "spring mvc"],
+    "related": ["spring", "java", "restapi"]
+  },
+  "java": {
+    "synonyms": ["java", "джава"],
+    "related": ["javaee", "jee", "spring"]
+  },
+  "javaee": {
+    "synonyms": ["java ee", "javaee", "jee", "jakarta ee"],
+    "related": ["java", "jee"]
+  },
+  "sql": {
+    "synonyms": ["sql", "скуль"],
+    "related": ["postgresql", "mysql", "jdbc", "базыданных"]
+  },
+  "postgresql": {
+    "synonyms": ["postgresql", "postgres", "постгрес"],
+    "related": ["sql", "базыданных", "jdbc"]
+  },
+  "mysql": {
+    "synonyms": ["mysql", "мускул"],
+    "related": ["sql", "базыданных", "jdbc"]
+  },
+  "kafka": {
+    "synonyms": ["kafka", "apache kafka", "кафка"],
+    "related": ["брокерсообщений", "rabbitmq"]
+  },
+  "rabbitmq": {
+    "synonyms": ["rabbitmq", "rabbit"],
+    "related": ["брокерсообщений", "kafka"]
+  },
+  "docker": {
+    "synonyms": ["docker", "докер"],
+    "related": ["контейнеризация", "kubernetes", "devops"]
+  },
+  "kubernetes": {
+    "synonyms": ["kubernetes", "k8s", "кубер"],
+    "related": ["docker", "devops", "оркестрация"]
+  },
+  "linux": {
+    "synonyms": ["linux", "линукс", "unix"],
+    "related": ["bash", "devops", "администрирование"]
+  },
+  "cicd": {
+    "synonyms": ["ci/cd", "cicd", "непрерывная интеграция"],
+    "related": ["jenkins", "gitlabci", "docker"]
+  },
+  "junit": {
+    "synonyms": ["junit", "junit 5", "junit5"],
+    "related": ["тестирование", "mockito"]
+  },
+
+  "testcontainers": {
+    "synonyms": ["testcontainers"],
+    "related": ["docker", "тестирование"]
+  }
+}

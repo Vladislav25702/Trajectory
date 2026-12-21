@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Дисциплины и навыки</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .container { max-width: 1300px; margin: 0 auto; }
+
+        /* Заголовок */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .header h1 { font-size: 1.8em; }
+        .header .stats {
+            display: flex;
+            gap: 15px;
+            font-size: 0.95em;
+        }
+        .header .stats span {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 16px;
+            border-radius: 15px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 22px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .btn:hover { background: rgba(255,255,255,0.35); }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+        }
+
+        /* Поиск */
+        .search-box {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            gap: 10px;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+        }
+        .search-box input:focus { border-color: #667eea; }
+
+        /* Карточка дисциплины */
+        .discipline-block {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .discipline-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .discipline-title h2 {
+            font-size: 1.15em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .discipline-title .count {
+            background: rgba(255,255,255,0.25);
+            color: white;
+            padding: 4px 14px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: normal;
+        }
+
+        /* Список навыков — всегда виден */
+        .skills-list {
+            padding: 15px 25px 20px;
+        }
+        .skill-item {
+            padding: 12px 18px;
+            margin: 8px 0;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            transition: 0.2s;
+        }
+        .skill-item:hover {
+            background: #e8eaff;
+            transform: translateX(3px);
+        }
+        .skill-item .skill-name {
+            color: #333;
+            font-size: 0.95em;
+            flex: 1;
+        }
+        .skill-item .skill-name .bullet {
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .skill-item .category {
+            font-size: 0.75em;
+            color: white;
+            background: #667eea;
+            padding: 3px 12px;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+        .skill-item .category.cat-programming { background: #3498db; }
+        .skill-item .category.cat-ml_ai { background: #9b59b6; }
+        .skill-item .category.cat-data_science { background: #1abc9c; }
+        .skill-item .category.cat-devops { background: #e67e22; }
+        .skill-item .category.cat-soft_skills { background: #e91e63; }
+        .skill-item .category.cat-other { background: #95a5a6; }
+
+        .empty-state {
+            background: white;
+            padding: 60px 30px;
+            border-radius: 15px;
+            text-align: center;
+            color: #666;
+        }
+        .empty-state .icon { font-size: 60px; margin-bottom: 15px; }
+        .empty-state h2 { color: #333; margin-bottom: 10px; }
+        .empty-state a {
+            display: inline-block;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Заголовок -->
+        <div class="header">
+            <h1>📚 Дисциплины и навыки</h1>
+            <div class="stats">
+                <span>📖 Дисциплин: <strong th:text="${totalDisciplines}">0</strong></span>
+                <span>🎯 Навыков: <strong th:text="${totalSkills}">0</strong></span>
+            </div>
+            <div>
+                <a href="/" class="btn">🏠 Главная</a>
+                <a href="/upload" class="btn">📤 Загрузить план</a>
+            </div>
+        </div>
+
+        <!-- Поиск -->
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Найти дисциплину или навык...">
+            <button class="btn btn-primary" onclick="search()">Найти</button>
+        </div>
+
+        <!-- Список дисциплин с навыками -->
+        <div id="disciplinesContainer">
+            <div th:if="${#maps.isEmpty(disciplines)}" class="empty-state">
+                <div class="icon">📭</div>
+                <h2>Дисциплины не найдены</h2>
+                <p>Загрузите учебный план, чтобы добавить дисциплины и навыки</p>
+                <a href="/upload" class="btn btn-primary">📤 Загрузить учебный план</a>
+            </div>
+
+            <!-- Каждая дисциплина с навыками -->
+            <div th:each="entry : ${disciplines}" class="discipline-block" 
+                 th:attr="data-discipline=${entry.key}">
+                
+                <div class="discipline-title">
+                    <h2>
+                        📖 <span th:text="${entry.key}">Дисциплина</span>
+                    </h2>
+                    <span class="count" th:text="${#lists.size(entry.value)} + ' навыков'">0</span>
+                </div>
+                
+                <div class="skills-list">
+                    <div th:each="skill : ${entry.value}" class="skill-item"
+                         th:attr="data-skill=${skill.skillName}">
+                        <div class="skill-name">
+                            <span class="bullet">•</span>
+                            <span th:text="${skill.skillName}">Навык</span>
+                        </div>
+                        <div th:if="${skill.skillCategory != null}"
+                             th:class="'category cat-' + ${skill.skillCategory}"
+                             th:text="${skill.skillCategory}">категория</div>
+                    </div>
+                    
+                    <div th:if="${#lists.isEmpty(entry.value)}" 
+                         style="text-align:center;padding:20px;color:#888;">
+                        Нет навыков для этой дисциплины
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Поиск
+        function search() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const blocks = document.querySelectorAll('.discipline-block');
+            
+            let visibleCount = 0;
+            
+            blocks.forEach(block => {
+                const disciplineName = block.getAttribute('data-discipline').toLowerCase();
+                const skills = block.querySelectorAll('.skill-item');
+                
+                let matchDiscipline = disciplineName.includes(query);
+                let hasMatchSkill = false;
+                
+                // Проверяем каждый навык
+                skills.forEach(skill => {
+                    const skillName = skill.getAttribute('data-skill') ? 
+                                     skill.getAttribute('data-skill').toLowerCase() : 
+                                     skill.textContent.toLowerCase();
+                    if (skillName.includes(query)) {
+                        hasMatchSkill = true;
+                        skill.style.display = 'flex';  // показываем
+                    } else if (query !== '') {
+                        skill.style.display = 'none';   // скрываем
+                    } else {
+                        skill.style.display = 'flex';   // при пустом запросе показываем все
+                    }
+                });
+                
+                // Показываем/скрываем всю дисциплину
+                if (query === '' || matchDiscipline || hasMatchSkill) {
+                    block.style.display = 'block';
+                    // Если совпадение по дисциплине — показываем все её навыки
+                    if (matchDiscipline && query !== '') {
+                        skills.forEach(skill => skill.style.display = 'flex');
+                    }
+                    visibleCount++;
+                } else {
+                    block.style.display = 'none';
+                }
+            });
+            
+            // Показываем сообщение, если ничего не найдено
+            let noResults = document.getElementById('noResults');
+            if (visibleCount === 0 && query !== '') {
+                if (!noResults) {
+                    noResults = document.createElement('div');
+                    noResults.id = 'noResults';
+                    noResults.className = 'empty-state';
+                    noResults.innerHTML = '<div class="icon">🔍</div><h2>Ничего не найдено</h2><p>Попробуйте другой запрос</p>';
+                    document.getElementById('disciplinesContainer').appendChild(noResults);
+                }
+                noResults.style.display = 'block';
+            } else if (noResults) {
+                noResults.style.display = 'none';
+            }
+        }
+
+        // Поиск по Enter
+        document.getElementById('searchInput').addEventListener('keypress', e => {
+            if (e.key === 'Enter') search();
+        });
+        
+        // Очистка поиска при пустом поле
+        document.getElementById('searchInput').addEventListener('input', e => {
+            if (e.target.value === '') search();
+        });
+    </script>
+</body>
+</html>

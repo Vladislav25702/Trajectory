@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Загрузка учебного плана и РПД</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        .header {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+        }
+
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header p { opacity: 0.9; font-size: 1.1em; }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        /* Зона загрузки */
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafbff;
+        }
+
+        .upload-area:hover {
+            background: #f0f3ff;
+            border-color: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .upload-area.dragover {
+            background: #e8ecff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .upload-area.has-file {
+            border-color: #4CAF50;
+            background: #f1f8f4;
+        }
+
+        .upload-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .upload-area h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .upload-area p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        .upload-area input[type="file"] {
+            display: none;
+        }
+
+        .file-name {
+            margin-top: 15px;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            color: #2e7d32;
+            font-weight: 500;
+            font-size: 0.9em;
+            display: none;
+            word-break: break-all;
+        }
+
+        .file-name.show {
+            display: block;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+            margin-right: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Загрузка */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #333;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .loading-hint {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        /* Ошибка */
+        .error {
+            display: none;
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #c62828;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        /* Результаты */
+        .results {
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .success-banner {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #e8ecff;
+        }
+
+        .stat-box .number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-box .label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .category-section {
+            margin-bottom: 20px;
+        }
+
+        .category-title {
+            color: #333;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .category-title .count {
+            background: #667eea;
+            color: white;
+            padding: 3px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            background: #e8ecff;
+            color: #333;
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            border: 1px solid #d0d8ff;
+        }
+
+        .skill-tag.more {
+            background: #fff3cd;
+            border-color: #ffe082;
+            color: #856404;
+            font-weight: 500;
+        }
+
+        /* Информационная карточка */
+        .info-card {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .info-card h3 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .info-card ol {
+            padding-left: 20px;
+            color: #555;
+            line-height: 1.8;
+            font-size: 0.95em;
+        }
+
+        .info-card li {
+            margin-bottom: 5px;
+        }
+
+        .info-card strong {
+            color: #667eea;
+        }
+
+        .info-card code {
+            background: #e8ecff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #333;
+        }
+
+        /* Навигация */
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.8em; }
+            .card { padding: 20px; }
+            .upload-area { padding: 25px 15px; }
+            .upload-icon { font-size: 40px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Заголовок -->
+        <div class="header">
+            <h1>📚 Загрузка учебных документов</h1>
+            <p>Загрузите учебный план и рабочую программу для анализа навыков</p>
+        </div>
+
+        <!-- Карточка загрузки -->
+        <div class="card">
+            <h2>📤 Выбор файлов</h2>
+
+            <!-- Учебный план -->
+            <div class="upload-area" id="planUploadArea">
+                <span class="upload-icon">📘</span>
+                <h3>Учебный план (PDF) <span style="color:#c62828;">*</span></h3>
+                <p>Источник кода направления, профиля и года набора</p>
+                <button class="btn" onclick="document.getElementById('planInput').click()" type="button">
+                    Выбрать файл
+                </button>
+                <input type="file" id="planInput" accept=".pdf" required>
+                <div class="file-name" id="planFileName"></div>
+            </div>
+
+            <!-- РПД -->
+            <div class="upload-area" id="rpdUploadArea" style="margin-top: 20px;">
+                <span class="upload-icon">📗</span>
+                <h3>Рабочая программа (PDF) <span style="color:#c62828;">*</span></h3>
+                <p>Источник дисциплин и навыков (разделы «Уметь», «Владеть»)</p>
+                <button class="btn" onclick="document.getElementById('rpdInput').click()" type="button">
+                    Выбрать файл
+                </button>
+                <input type="file" id="rpdInput" accept=".pdf" required>
+                <div class="file-name" id="rpdFileName"></div>
+            </div>
+
+            <!-- Кнопка анализа -->
+            <button class="btn btn-primary" id="analyzeBtn" onclick="uploadFiles()" disabled>
+                🚀 Анализировать документы
+            </button>
+
+            <!-- Загрузка -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div class="loading-text">Анализ документов...</div>
+                <div class="loading-hint" id="loadingHint">
+                    Обработка занимает 30 секунд — 2 минуты
+                </div>
+            </div>
+
+            <!-- Ошибка -->
+            <div class="error" id="error"></div>
+        </div>
+
+        <!-- Результаты -->
+        <div class="results" id="results">
+            <div class="card">
+                <div class="success-banner" id="successBanner"></div>
+
+                <div class="stats-grid" id="statsGrid"></div>
+
+                <div id="skillsContainer"></div>
+            </div>
+
+            <div class="nav-links">
+                <a href="/" class="btn btn-secondary">🏠 Главная</a>
+                <a href="/skills" class="btn btn-secondary">📋 Все навыки</a>
+                <a href="/plans" class="btn btn-secondary">📖 Учебные планы</a>
+                <button class="btn btn-secondary" onclick="resetPage()">🔄 Загрузить ещё</button>
+            </div>
+        </div>
+
+        <!-- Информация -->
+        <div class="card">
+            <h2>ℹ️ Как это работает</h2>
+            <div class="info-card">
+                <h3>Процесс анализа</h3>
+                <ol>
+                    <li><strong>Учебный план</strong> — извлекаются код направления, профиль и год набора</li>
+                    <li><strong>Рабочая программа (РПД)</strong> — разбивается на дисциплины по заголовкам <em>«РАБОЧАЯ ПРОГРАММА ДИСЦИПЛИНЫ»</em></li>
+                    <li><strong>Навыки</strong> — извлекаются из разделов <em>«Уметь»</em> и <em>«Владеть»</em></li>
+                    <li><strong>Fallback</strong> — если регулярка не нашла навыки, подключается Qwen (через Ollama)</li>
+                    <li><strong>Сохранение</strong> — всё пишется в MySQL: <code>study_plans</code>, <code>disciplines</code>, <code>skills</code></li>
+                </ol>
+            </div>
+
+            <div class="info-card" style="margin-top: 15px;">
+                <h3>Требования</h3>
+                <ol>
+                    <li><strong>MySQL</strong> должен быть запущен</li>
+                    <li><strong>Ollama + Qwen</strong> — в отдельном терминале: <code>ollama serve</code></li>
+                    <li><strong>PDF</strong> — текстовые, сгенерированные из Word (не сканы)</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Элементы
+        const planUploadArea = document.getElementById('planUploadArea');
+        const rpdUploadArea = document.getElementById('rpdUploadArea');
+        const planInput = document.getElementById('planInput');
+        const rpdInput = document.getElementById('rpdInput');
+        const planFileName = document.getElementById('planFileName');
+        const rpdFileName = document.getElementById('rpdFileName');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const results = document.getElementById('results');
+        const loadingHint = document.getElementById('loadingHint');
+
+        let currentPlanId = null;
+
+        // ==================== Drag & Drop для учебного плана ====================
+        planUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            planUploadArea.classList.add('dragover');
+        });
+
+        planUploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            planUploadArea.classList.remove('dragover');
+        });
+
+        planUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            planUploadArea.classList.remove('dragover');
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type === 'application/pdf') {
+                planInput.files = files;
+                handlePlanFile(files[0]);
+            } else {
+                showError('Пожалуйста, выберите PDF файл');
+            }
+        });
+
+        planUploadArea.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'BUTTON') {
+                planInput.click();
+            }
+        });
+
+        planInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handlePlanFile(e.target.files[0]);
+            }
+        });
+
+        // ==================== Drag & Drop для РПД ====================
+        rpdUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            rpdUploadArea.classList.add('dragover');
+        });
+
+        rpdUploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            rpdUploadArea.classList.remove('dragover');
+        });
+
+        rpdUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            rpdUploadArea.classList.remove('dragover');
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type === 'application/pdf') {
+                rpdInput.files = files;
+                handleRpdFile(files[0]);
+            } else {
+                showError('Пожалуйста, выберите PDF файл');
+            }
+        });
+
+        rpdUploadArea.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'BUTTON') {
+                rpdInput.click();
+            }
+        });
+
+        rpdInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleRpdFile(e.target.files[0]);
+            }
+        });
+
+        // ==================== Обработка файлов ====================
+        function handlePlanFile(file) {
+            const sizeMB = (file.size / 1024 / 1024).toFixed(2);
+            planFileName.textContent = `📘 ${file.name} (${sizeMB} MB)`;
+            planFileName.classList.add('show');
+            planUploadArea.classList.add('has-file');
+            updateAnalyzeButton();
+        }
+
+        function handleRpdFile(file) {
+            const sizeMB = (file.size / 1024 / 1024).toFixed(2);
+            rpdFileName.textContent = `📗 ${file.name} (${sizeMB} MB)`;
+            rpdFileName.classList.add('show');
+            rpdUploadArea.classList.add('has-file');
+            updateAnalyzeButton();
+        }
+
+        // Кнопка активна ТОЛЬКО когда выбраны оба файла
+        function updateAnalyzeButton() {
+            analyzeBtn.disabled = !planInput.files.length || !rpdInput.files.length;
+        }
+
+        // ==================== Загрузка и анализ ====================
+        async function uploadFiles() {
+            const planFile = planInput.files[0];
+            const rpdFile = rpdInput.files[0];
+
+            if (!planFile) { showError('Выберите учебный план'); return; }
+            if (!rpdFile)  { showError('Выберите рабочую программу'); return; }
+
+            // Формируем FormData
+            const formData = new FormData();
+            formData.append('planFile', planFile);
+            formData.append('rpdFile', rpdFile);
+
+            // Показываем загрузку
+            loading.classList.add('show');
+            results.classList.remove('show');
+            error.classList.remove('show');
+            analyzeBtn.disabled = true;
+
+            // Меняем подсказку в зависимости от размера
+            const totalSize = (planFile.size + rpdFile.size) / 1024 / 1024;
+            if (totalSize > 5) {
+                loadingHint.textContent = 'Большой файл — обработка может занять 2-5 минут';
+            } else {
+                loadingHint.textContent = 'Обработка занимает 30 секунд — 2 минуты';
+            }
+
+            try {
+                const response = await fetch('/upload/plan', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Сервер вернул ошибку: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                    analyzeBtn.disabled = false;
+                    return;
+                }
+
+                currentPlanId = data.studyPlanId;
+                displayResults(data);
+
+            } catch (err) {
+                showError('Ошибка: ' + err.message);
+                analyzeBtn.disabled = false;
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+
+        // ==================== Отображение результатов ====================
+        function displayResults(data) {
+            // Успешный баннер
+            document.getElementById('successBanner').textContent =
+                `✅ ${data.message}`;
+
+            // Статистика
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-box">
+                    <div class="number">${data.totalSkills || 0}</div>
+                    <div class="label">Навыков</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">${data.totalDisciplines || 0}</div>
+                    <div class="label">Дисциплин</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">${data.studyPlanId || 0}</div>
+                    <div class="label">ID плана</div>
+                </div>
+            `;
+
+            // Навыки по категориям
+            const container = document.getElementById('skillsContainer');
+            container.innerHTML = '';
+
+            if (data.skillsByCategory && Object.keys(data.skillsByCategory).length > 0) {
+                for (const [category, skills] of Object.entries(data.skillsByCategory)) {
+                    const section = document.createElement('div');
+                    section.className = 'category-section';
+
+                    const title = document.createElement('div');
+                    title.className = 'category-title';
+                    title.innerHTML = `
+                        <span>📊 ${category}</span>
+                        <span class="count">${skills.length}</span>
+                    `;
+                    section.appendChild(title);
+
+                    const tags = document.createElement('div');
+                    tags.className = 'skill-tags';
+
+                    // Показываем первые 15 навыков
+                    const displaySkills = skills.slice(0, 15);
+                    displaySkills.forEach(skill => {
+                        const tag = document.createElement('span');
+                        tag.className = 'skill-tag';
+                        tag.textContent = skill;
+                        tags.appendChild(tag);
+                    });
+
+                    // Показываем "+N ещё", если больше 15
+                    if (skills.length > 15) {
+                        const moreTag = document.createElement('span');
+                        moreTag.className = 'skill-tag more';
+                        moreTag.textContent = `+${skills.length - 15} ещё`;
+                        tags.appendChild(moreTag);
+                    }
+
+                    section.appendChild(tags);
+                    container.appendChild(section);
+                }
+            } else {
+                container.innerHTML = `
+                    <div style="text-align:center; padding:30px; color:#666;">
+                        Навыки не найдены
+                    </div>
+                `;
+            }
+
+            // Показываем результаты
+            results.classList.add('show');
+
+            // Прокручиваем к результатам
+            results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ==================== Ошибки ====================
+        function showError(message) {
+            error.textContent = '❌ ' + message;
+            error.classList.add('show');
+            error.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ==================== Сброс ====================
+        function resetPage() {
+            planInput.value = '';
+            rpdInput.value = '';
+            planFileName.classList.remove('show');
+            rpdFileName.classList.remove('show');
+            planUploadArea.classList.remove('has-file');
+            rpdUploadArea.classList.remove('has-file');
+            results.classList.remove('show');
+            error.classList.remove('show');
+            analyzeBtn.disabled = true;
+            currentPlanId = null;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
