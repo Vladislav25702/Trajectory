@@ -27,9 +27,7 @@ public class StudyPlanController {
     @Autowired
     private DisciplineRepository disciplineRepository;
 
-    /**
-     * Страница со списком всех учебных планов.
-     */
+  
     @GetMapping
     public String listPlans(Model model) {
         List<StudyPlan> plans = studyPlanRepository.findAll();
@@ -52,9 +50,7 @@ public class StudyPlanController {
         return "plans";
     }
 
-    /**
-     * Детальная страница учебного плана.
-     */
+ 
     @GetMapping("/{id}")
     public String planDetails(@PathVariable Long id, Model model) {
         StudyPlan plan = studyPlanRepository.findById(id).orElse(null);
@@ -65,7 +61,7 @@ public class StudyPlanController {
         List<Discipline> disciplines = disciplineRepository.findByStudyPlanId(id);
         List<Skill> skills = skillRepository.findByStudyPlanId(id);
 
-        // группируем навыки по дисциплине
+    
         Map<String, List<Skill>> skillsByDiscipline = new LinkedHashMap<>();
         for (Skill skill : skills) {
             String discipline = skill.getSourceDiscipline() != null
@@ -82,22 +78,20 @@ public class StudyPlanController {
         return "plan-details";
     }
 
-    /**
-     * API: удалить план (вместе с его дисциплинами и навыками).
-     */
+ 
     @DeleteMapping("/{id}")
     @ResponseBody
     public ResponseEntity<?> deletePlan(@PathVariable Long id) {
         try {
-            // Удаляем навыки плана
+          
             List<Skill> skills = skillRepository.findByStudyPlanId(id);
             skillRepository.deleteAll(skills);
 
-            // Удаляем дисциплины плана
+       
             List<Discipline> disciplines = disciplineRepository.findByStudyPlanId(id);
             disciplineRepository.deleteAll(disciplines);
 
-            // Удаляем сам план
+          
             studyPlanRepository.deleteById(id);
 
             return ResponseEntity.ok(Map.of("success", true));
@@ -106,18 +100,14 @@ public class StudyPlanController {
         }
     }
 
-    /**
-     * API: все планы.
-     */
+  
     @GetMapping("/api/all")
     @ResponseBody
     public ResponseEntity<List<StudyPlan>> getAllPlansApi() {
         return ResponseEntity.ok(studyPlanRepository.findAll());
     }
 
-    /**
-     * API: дисциплины плана.
-     */
+ 
     @GetMapping("/{id}/disciplines")
     @ResponseBody
     public ResponseEntity<List<Discipline>> getDisciplines(@PathVariable Long id) {

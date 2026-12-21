@@ -49,7 +49,7 @@ public class PDFSkillExtractorService {
         System.out.println("rpdFile  = " + (rpdFile != null ? rpdFile.getOriginalFilename() : "null"));
         System.out.println("====================================================");
 
-        // ============ 1. Читаем оба файла ============
+        
         String planText = (planFile != null && !planFile.isEmpty())
                 ? extractText(planFile)
                 : "";
@@ -60,7 +60,7 @@ public class PDFSkillExtractorService {
         System.out.println("📄 planText: " + planText.length() + " символов");
         System.out.println("📄 rpdText:  " + rpdText.length() + " символов");
 
-        // ============ 2. Извлекаем шапку: приоритет — РПД ============
+       
         String programCode = extractProgramCode(rpdText);
         if ("Не указан".equals(programCode) || programCode == null) {
             System.out.println("⚠️ Код направления не найден в РПД, смотрю в плане...");
@@ -76,7 +76,7 @@ public class PDFSkillExtractorService {
         Integer year = extractYear(rpdText);
         if (year == null) year = extractYear(planText);
 
-        // ============ 3. Сохраняем StudyPlan ============
+    
         StudyPlan plan = new StudyPlan();
         plan.setFilename(planName);
         plan.setProgramCode(programCode);
@@ -89,13 +89,13 @@ public class PDFSkillExtractorService {
                 + ", spec=" + specialization
                 + ", year=" + year);
 
-        // ============ 4. Если РПД нет — план создан без дисциплин ============
+      
         if (rpdText.isEmpty()) {
             System.out.println("⚠️ РПД не передан — план без дисциплин");
             return new ExtractResult(savedPlan.getId(), 0, 0, Collections.emptyList());
         }
 
-        // ============ 5. Разбиваем РПД на дисциплины ============
+      
         List<RPDParser.RPDBlock> blocks = rpdParser.splitIntoDisciplines(rpdText);
         System.out.println("📚 Найдено дисциплин: " + blocks.size());
 
@@ -103,19 +103,19 @@ public class PDFSkillExtractorService {
             return new ExtractResult(savedPlan.getId(), 0, 0, Collections.emptyList());
         }
 
-        // ============ 6. Обрабатываем дисциплины ============
+      
         List<Discipline> savedDisciplines = new ArrayList<>();
         List<Skill> allSkills = new ArrayList<>();
 
         for (RPDParser.RPDBlock block : blocks) {
-            // Сохраняем дисциплину
+          
             Discipline disc = new Discipline();
             disc.setStudyPlanId(savedPlan.getId());
             disc.setDisciplineCode(block.getCode());
             disc.setDisciplineName(block.getName());
             savedDisciplines.add(disciplineRepository.save(disc));
 
-            // 1. Извлекаем оригинальные навыки (регулярка → Qwen)
+          
             List<String> rawSkills = rpdParser.extractSkillsFromBlock(block.getText());
             if (rawSkills.isEmpty()) {
                 System.out.println("  ⚠️ Qwen fallback для " + block.getName());
@@ -126,7 +126,7 @@ public class PDFSkillExtractorService {
                 }
             }
 
-            // 2. Сохраняем ОРИГИНАЛЬНЫЕ навыки (как есть)
+           
             for (String originalSkill : rawSkills) {
                 Skill skill = new Skill();
                 skill.setSkillName(originalSkill);
@@ -138,7 +138,7 @@ public class PDFSkillExtractorService {
                 allSkills.add(skill);
             }
 
-            // 3. Прогоняем через Qwen для получения ЧИСТЫХ навыков
+         
             List<String> cleanedSkills = new ArrayList<>();
             for (String rawSkill : rawSkills) {
                 try {
@@ -166,7 +166,7 @@ public class PDFSkillExtractorService {
                 }
             }
 
-            // 4. Сохраняем ОЧИЩЕННЫЕ навыки
+         
             for (String cleanSkill : cleanedSkills) {
                 Skill skill = new Skill();
                 skill.setSkillName(cleanSkill);
@@ -182,7 +182,7 @@ public class PDFSkillExtractorService {
                     + " — " + rawSkills.size() + " оригинальных, " + cleanedSkills.size() + " очищенных");
         }
 
-        // ============ 7. Сохраняем навыки и обновляем счётчики ============
+  
         List<Skill> savedSkills = skillRepository.saveAll(allSkills);
         savedPlan.setTotalDisciplines(savedDisciplines.size());
         savedPlan.setTotalSkills(savedSkills.size());
@@ -195,7 +195,7 @@ public class PDFSkillExtractorService {
                 savedDisciplines.size(), savedSkills);
     }
 
-    // ============ Вспомогательные методы ============
+   
 
     private String extractText(MultipartFile file) throws Exception {
         StringBuilder allText = new StringBuilder();

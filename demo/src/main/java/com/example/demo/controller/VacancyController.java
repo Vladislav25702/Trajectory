@@ -52,10 +52,7 @@ public class VacancyController {
     @Autowired
     private QwenService qwenService;
 
-    /**
-     * Получает навыки текущего пользователя.
-     * Берем только CLEANED, так как они предназначены для машинного сравнения.
-     */
+   
     private List<Skill> getCurrentUserSkills() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         User currentUser = userRepository.findByUsername(username).orElseThrow();
@@ -66,9 +63,7 @@ public class VacancyController {
         return skillRepository.findByStudyPlanIdAndSkillType(student.getStudyPlanId(), "CLEANED");
     }
 
-    /**
-     * Анализ вакансий через Apify (старый метод)
-     */
+  
     @GetMapping("/analyze")
     @ResponseBody
     public ResponseEntity<?> analyze(@RequestParam String query, @RequestParam(defaultValue = "20") int limit) {
@@ -101,9 +96,7 @@ public class VacancyController {
         }
     }
 
-    /**
-     * Кастомный анализ по ссылке/тексту с сохранением в историю
-     */
+  
     @PostMapping("/analyze-custom")
     @ResponseBody
     public ResponseEntity<?> analyzeCustomVacancy(@RequestBody Map<String, String> body) {
@@ -113,13 +106,13 @@ public class VacancyController {
                 return ResponseEntity.badRequest().body(Map.of("error", "Введите ссылку на вакансию или её текст"));
             }
 
-            // 1. Извлекаем навыки из вакансии
+        
             List<String> vacancySkills = vacancyParserService.extractSkillsFromInput(input);
             if (vacancySkills.isEmpty()) {
                 return ResponseEntity.badRequest().body(Map.of("error", "Не удалось распознать навыки в вакансии."));
             }
 
-            // 2. Получаем чистые навыки текущего студента
+         
             List<Skill> mySkills = getCurrentUserSkills();
             if (mySkills.isEmpty()) {
                 return ResponseEntity.badRequest().body(Map.of("error", "У вас нет навыков. Сначала загрузите учебный план."));
@@ -134,7 +127,7 @@ public class VacancyController {
             System.out.println("Навыки из вакансии (" + vacancySkills.size() + "): " + vacancySkills);
             System.out.println("Навыки из плана (" + studyPlanTexts.size() + "): " + studyPlanTexts);
 
-            // Нормализуем строки учебного плана по словам
+    
             List<Set<String>> planWordSets = studyPlanTexts.stream()
                     .map(this::extractWords)
                     .toList();
@@ -142,7 +135,7 @@ public class VacancyController {
             List<String> matched = new ArrayList<>();
             List<String> remainingForQwen = new ArrayList<>();
 
-            // 3. ЖЕЛЕЗНЫЙ ЭТАП: прямое совпадение ключевого слова
+       
             for (String vSkill : vacancySkills) {
                 String coreWord = extractCoreWord(vSkill);
 
@@ -157,7 +150,7 @@ public class VacancyController {
                 }
             }
 
-            // 4. СЕМАНТИЧЕСКИЙ ЭТАП: отдаём в Qwen ТОЛЬКО то, что не нашлось напрямую
+        
             List<String> missing = new ArrayList<>();
             if (!remainingForQwen.isEmpty()) {
                 try {
@@ -180,7 +173,7 @@ public class VacancyController {
                     ? 0
                     : (int) Math.round((double) matched.size() / vacancySkills.size() * 100);
 
-            // 5. СОХРАНЯЕМ В ИСТОРИЮ
+          
             Vacancy vacancy = new Vacancy();
             vacancy.setUrl(input.startsWith("http") ? input : null);
             vacancy.setRawText(input);
@@ -199,7 +192,7 @@ public class VacancyController {
             }
             vacancySkillRepository.saveAll(skillsToSave);
 
-            // 6. Формируем ответ
+          
             Map<String, Object> response = new HashMap<>();
             response.put("matchedSkills", matched);
             response.put("missingSkills", missing);
@@ -218,9 +211,7 @@ public class VacancyController {
         }
     }
 
-    /**
-     * Страница истории вакансий
-     */
+ 
     @GetMapping("/history")
     public String vacancyHistory(Model model) {
         List<Vacancy> vacancies = vacancyRepository.findAll();
@@ -229,9 +220,7 @@ public class VacancyController {
         return "vacancy-history";
     }
 
-    /**
-     * Детали конкретной вакансии из истории
-     */
+
     @GetMapping("/history/{id}")
     public String vacancyDetails(@PathVariable Long id, Model model) {
         Vacancy vacancy = vacancyRepository.findById(id).orElse(null);
@@ -246,10 +235,7 @@ public class VacancyController {
 
     // ============ ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ ============
 
-    /**
-     * Выделяет главное слово навыка без версий и скобок.
-     * Пример: "Java 17/21" -> "java", "Spring (Boot 3...)" -> "spring"
-     */
+   
     private String extractCoreWord(String skill) {
         if (skill == null) return "";
         String cleaned = skill.toLowerCase()
@@ -259,16 +245,14 @@ public class VacancyController {
                 .trim();
         if (cleaned.isEmpty()) return "";
         String[] parts = cleaned.split("\\s+");
-        // Для составных названий вроде "Apache Kafka" берем значимое слово
+        
         if (parts.length > 1 && (parts[0].equals("apache") || parts[0].equals("ms") || parts[0].equals("microsoft"))) {
             return parts[1];
         }
         return parts[0];
     }
 
-    /**
-     * Разбивает предложение учебного плана на множество отдельных слов в нижнем регистре
-     */
+   
     private Set<String> extractWords(String text) {
         if (text == null) return Set.of();
         String cleaned = text.toLowerCase()

@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 @Service
 public class RPDParser {
 
-    // Маркер начала дисциплины в сборнике РПД
+   
     private static final Pattern DISC_HEADER = Pattern.compile(
         "РАБОЧАЯ ПРОГРАММА ДИСЦИПЛИНЫ\\s*\\n?\\s*" +
         "(Б\\d+\\.[ООВВ]?\\.?\\d*\\.?\\d*)\\s+([^\\n]+)",
@@ -27,9 +27,7 @@ public class RPDParser {
         Pattern.DOTALL | Pattern.CASE_INSENSITIVE
     );
 
-    /**
-     * Разбить текст сборника РПД на блоки по дисциплинам.
-     */
+  
     public List<RPDBlock> splitIntoDisciplines(String rpdText) {
         List<RPDBlock> blocks = new ArrayList<>();
 
@@ -54,9 +52,7 @@ public class RPDParser {
         return blocks;
     }
 
-    /**
-     * Извлечь навыки из одного блока РПД (без Qwen, регуляркой).
-     */
+  
     public List<String> extractSkillsFromBlock(String blockText) {
         List<String> skills = new ArrayList<>();
 
@@ -73,9 +69,7 @@ public class RPDParser {
         return new ArrayList<>(new LinkedHashSet<>(skills));
     }
 
-    /**
-     * Старый метод — оставлен для совместимости, если где-то вызывается.
-     */
+  
     public List<String> extractSkillsFromRPD(String rpdText) {
         System.out.println("📖 Парсинг РПД (старый метод)...");
         List<String> skills = new ArrayList<>();
@@ -118,9 +112,7 @@ public class RPDParser {
         return true;
     }
 
-    /**
-     * Блок одной дисциплины в сборнике РПД.
-     */
+    
     public static class RPDBlock {
         private final String code;
         private final String name;

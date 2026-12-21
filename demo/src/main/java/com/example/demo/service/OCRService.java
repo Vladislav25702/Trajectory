@@ -20,8 +20,8 @@ public class OCRService {
         ITesseract tesseract = new Tesseract();
         tesseract.setDatapath(TESSDATA_PATH);
         tesseract.setLanguage("rus+eng");
-        tesseract.setPageSegMode(6);      // единый блок текста
-        tesseract.setOcrEngineMode(1);    // LSTM
+        tesseract.setPageSegMode(6);      
+        tesseract.setOcrEngineMode(1);    
         
         try (PDDocument doc = PDDocument.load(file.getInputStream())) {
             PDFRenderer renderer = new PDFRenderer(doc);
@@ -30,7 +30,7 @@ public class OCRService {
             System.out.println("🔍 OCR: " + totalPages + " страниц");
             
             for (int page = 0; page < totalPages; page++) {
-                // DPI 300 — хорошее качество без тормозов
+               
                 BufferedImage image = renderer.renderImageWithDPI(page, 300);
                 
                 long start = System.currentTimeMillis();

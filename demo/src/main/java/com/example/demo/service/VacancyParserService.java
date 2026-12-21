@@ -23,14 +23,14 @@ public class VacancyParserService {
                     .timeout(10000)
                     .get();
 
-            // Берём только описание вакансии и теги навыков (без похожих вакансий и футера)
+            
             String description = doc.select("[data-qa=vacancy-description]").text();
             String keySkills = String.join(", ", doc.select("[data-qa=skills-element]").eachText());
 
             if (!description.isEmpty() || !keySkills.isEmpty()) {
                 textToAnalyze = "Описание вакансии:\n" + description + "\n\nКлючевые навыки:\n" + keySkills;
             } else {
-                // Fallback для других сайтов (не hh.ru)
+                
                 textToAnalyze = doc.body().text();
             }
         }
@@ -92,7 +92,7 @@ public class VacancyParserService {
                 continue;
             }
 
-            // Страховка: если Qwen всё же сгруппировала модули в скобках, например "Spring (Boot 3, Data, Web)"
+          
             int open = line.indexOf('(');
             int close = line.indexOf(')');
             if (open > 0 && close > open && line.substring(open, close).contains(",")) {

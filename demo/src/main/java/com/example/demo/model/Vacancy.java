@@ -26,7 +26,7 @@ public class Vacancy {
     @PrePersist
     protected void onCreate() { this.createdAt = LocalDateTime.now(); }
 
-    // Геттеры и сеттеры
+  
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getTitle() { return title; }

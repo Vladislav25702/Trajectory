@@ -39,7 +39,7 @@ public class MlClientService {
             }
         } catch (Exception e) {
             System.err.println("⚠️ Python ML-сервис недоступен: " + e.getMessage());
-            // Если Python упал, возвращаем пустой список, чтобы система не сломалась
+          
         }
         return skills;
     }

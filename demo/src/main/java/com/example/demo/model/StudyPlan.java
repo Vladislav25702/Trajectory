@@ -47,7 +47,7 @@ private Long studentId;
 public Long getStudentId() { return studentId; }
 public void setStudentId(Long studentId) { this.studentId = studentId; }
     
-    // Геттеры и сеттеры
+  
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     

@@ -33,7 +33,7 @@ public class Skill {
     private Long studentId; 
 
     @Column(name = "skill_type")
-private String skillType; // "ORIGINAL" или "CLEANED"
+private String skillType; 
 
 public String getSkillType() { return skillType; }
 public void setSkillType(String skillType) { this.skillType = skillType; }
